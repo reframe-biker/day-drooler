@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anton&family=Gochi+Hand&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --blue: #1C1F5C;
@@ -122,6 +122,16 @@
     background: var(--red); color: var(--cream); font-family: var(--cond); font-size: 1rem;
     padding: 3px 10px 2px; border: 3px solid var(--cream); box-shadow: 2px 2px 0 rgba(0,0,0,.35);
   }
+  /* Chalk callout beside a show's date (s.note), drawn like the poster chalk */
+  .chalk {
+    display: inline-flex; align-items: center; gap: 2px; margin-left: .55em; vertical-align: middle;
+    font-family: "Gochi Hand", "Bradley Hand", "Segoe Print", cursive; font-size: 1.12rem; line-height: 1;
+    color: var(--cream); text-shadow: none; letter-spacing: .02em; white-space: nowrap;
+    transform: rotate(-4deg) translateY(-2px); filter: url(#chalk);
+  }
+  .chalk svg { width: 30px; height: 18px; flex: none; overflow: visible; }
+  .chalk path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .show.past .chalk { display: none; }
   .show.past { opacity: .42; }
   .show.past .btns { display: none; }
   .show.past .date::after { content: " played"; font-family: var(--mono); font-size: .8rem; text-shadow: none; color: var(--cream); letter-spacing: .1em; }
@@ -157,6 +167,14 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="chalk" x="-10%" y="-30%" width="120%" height="160%">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -2.2 1.75" result="grain"/>
+    <feComposite in="d" in2="grain" operator="in"/>
+  </filter>
+</svg>
 <div class="wrap">
   <h1>DAY DROOLER</h1>
   <p class="tourname"><span class="sticker">DEBUT</span><span class="c">TOUR</span></p>
@@ -198,7 +216,8 @@
      free:    optional; true shows a "FREE!" label instead of TICKETS or RSVP
      date:    YYYY-MM-DD; shows auto-grey out the day after
      time:    e.g. "8 PM" (leave "" to show nothing)
-     address: street address for the RSVP emails' map link                */
+     address: street address for the RSVP emails' map link
+     note:    optional chalk callout beside the date, e.g. "moved from 12/20" */
   const SHOWS = [
     { date: "2026-12-13", venue: "Stone Church",    city: "Brattleboro, VT", time: "8 PM",  rsvp: "https://partiful.com/e/LJykKxWijiGWFHqahqk4",
       tickets: "https://tickets.venuepilot.com/e/day-drooler-2026-12-13-stone-church-brattleboro-b77ad5",
@@ -208,9 +227,9 @@
     { date: "2026-12-16", venue: "O’Brien’s",       city: "Boston, MA",    time: "8 PM",  rsvp: "https://partiful.com/e/GQAJ4qiFzejiIWKTxcDV",
       tickets: "https://obrienspubboston.com/show/day-drooler/",
       with: "Catfish Malaysia, Lucky Streak", address: "3 Harvard Ave, Allston, MA 02134" },
-    { date: "2026-12-20", venue: "Mercury Lounge",  city: "New York, NY",  time: "6 PM",  rsvp: "https://partiful.com/e/Fsjw3qLEpITE5HhZZ2Su",
+    { date: "2026-12-21", venue: "Mercury Lounge",  city: "New York, NY",  time: "6 PM",  rsvp: "https://partiful.com/e/Fsjw3qLEpITE5HhZZ2Su",
       tickets: "https://www.ticketmaster.com/event/00006577E9A1C841",
-      with: "KMPH, Why Another?", address: "217 E Houston St, New York, NY 10002" },
+      with: "KMPH, Why Another?", address: "217 E Houston St, New York, NY 10002", note: "moved from 12/20" },
     { date: "2026-12-22", venue: "The Lilypad",     city: "Cambridge, MA", time: "10 PM", rsvp: "https://partiful.com/e/2iZnXxu56ZiUVb7sip6u",
       tickets: "", door: "",
       with: "Catfish Malaysia", address: "1353 Cambridge St, Cambridge, MA 02139" },
@@ -257,6 +276,12 @@
 
     const date = document.createElement("div");
     date.className = "date"; date.textContent = W[day.getDay()] + " " + M[day.getMonth()] + " " + day.getDate();
+    if (s.note) {
+      const c = document.createElement("span"); c.className = "chalk";
+      c.innerHTML = '<svg viewBox="0 0 30 18" aria-hidden="true"><path d="M28 12 C20 15 11 13 4 7"/><path d="M4 7 L10 6.5 M4 7 L6.5 12.5"/></svg>';
+      c.append(s.note);
+      date.append(c);
+    }
     const venue = document.createElement("div");
     venue.className = "venue"; venue.textContent = s.venue.toUpperCase();
     const city = document.createElement("div");
